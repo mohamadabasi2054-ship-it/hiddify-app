@@ -21,8 +21,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -37,8 +35,11 @@ jobs:
           dart run build_runner build --delete-conflicting-outputs
           dart run slang
 
+      - name: Show make targets
+        run: grep -E '^[a-zA-Z0-9_-]*android[a-zA-Z0-9_-]*:' Makefile || true
+
       - name: Build core (libcore)
-        run: make android-prepare || make android
+        run: make android-prepare
 
       - name: Build APK
         run: flutter build apk --release --split-per-abi
