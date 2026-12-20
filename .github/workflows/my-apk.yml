@@ -11,8 +11,9 @@ jobs:
 
       - name: Fix submodule URLs
         run: |
-          git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
-          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git config --global --add url."https://github.com/".insteadOf "ssh://git@github.com/"
+          git config --global --add url."https://github.com/".insteadOf "git@github.com:"
+          git submodule sync --recursive
           git submodule update --init --recursive
 
       - uses: actions/setup-java@v4
