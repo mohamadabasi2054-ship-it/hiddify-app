@@ -81,7 +81,7 @@ android {
     }
 
     defaultConfig {
-       applicationId "com.mohammad.myvpn" "
+       applicationId "com.mohammad.myvpn"
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion 36
         versionCode flutterVersionCode.toInteger()
