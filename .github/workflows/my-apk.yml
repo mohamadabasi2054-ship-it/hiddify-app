@@ -16,33 +16,43 @@ jobs:
           git submodule sync --recursive
           git submodule update --init --recursive
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version: stable
-
-      - name: Install dependencies
+      - name: Free disk space
         run: |
-          flutter pub get
-          dart run build_runner build --delete-conflicting-outputs
-          dart run slang
+          sudo rm -rf /usr/share/dotnet /opt/ghc
+          df -h /
 
-      - name: Show make targets
-        run: grep -E '^[a-zA-Z0-9_-]*android[a-zA-Z0-9_-]*:' Makefile || true
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
 
-      - name: Build core (libcore)
-        run: make android-prepare
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
-      - name: Build APK
-        run: flutter build apk --release --split-per-abi
+      - uses: ./.github/actions/setup-flutter
+        with:
+          platform: android-apk
+          generated-code: false
+
+      - name: Show android make targets
+        run: grep -nE '^android[a-zA-Z0-9_-]*:' Makefile || true
+
+      - name: Build
+        run: |
+          set -o pipefail
+          for wait in 90 180 0; do
+            if make android-apk-release; then
+              break
+            fi
+            if [[ $wait == 0 ]]; then
+              exit 1
+            fi
+            echo "retrying in $wait s"
+            sleep "$wait"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
