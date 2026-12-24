@@ -156,7 +156,7 @@
         <receiver
             android:name=".widget.HiddifyWidgetProvider"
             android:exported="false"
-            android:label="MohiGold VPN">
+            android:label="Hiddify+">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
